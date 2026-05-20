@@ -37,14 +37,14 @@ void Arbre::creezEnfant(int valeur) {
 }
 
 void Arbre::ajouterEnfant(Arbre* enfant) {
-    if (enfant == nullptr) {
+    if (enfant == 0) {
         erreur = true;
         messageErreur = "ajouterEnfant: le noeud recu est nul.";
     }
     else {
         bool dejaPresent = false;
 
-        for (int i = 0; i < enfants.size() and !dejaPresent; i++) {
+        for (int i = 0; i < (int)enfants.size() and !dejaPresent; i++) {
             if (enfants[i] == enfant) {
                 dejaPresent = true;
             }
@@ -61,12 +61,11 @@ void Arbre::ajouterEnfant(Arbre* enfant) {
 }
 
 void Arbre::retirerEnfant(Arbre* enfant) {
-    if (enfant == nullptr) {
+    if (enfant == 0) {
         erreur = true;
         messageErreur = "ajouterEnfant: le noeud recu est nul.";
     }
-
-    for (int i = 0; i < enfants.size(); i++) {
+    for (int i = 0; i < (int)enfants.size(); i++) {
         if (enfants[i] == enfant) {
             enfants.erase(enfants.begin() + i);
         }
@@ -75,11 +74,12 @@ void Arbre::retirerEnfant(Arbre* enfant) {
     messageErreur = "Erreur!!! Noeud non trouvé!";
 }
 
+
 std::vector<Arbre*>* Arbre::getEnfants() {
     std::vector<Arbre*>* copie = new std::vector<Arbre*>();
 
-    for (int i = 0; i < enfants.size(); i++) {
-        copie->push_back(enfants[i]);
+    for (int i = 0; i < (int)enfants.size(); i++) {
+        (*copie).push_back(enfants[i]);
     }
     return copie;
 }
@@ -87,7 +87,7 @@ std::vector<Arbre*>* Arbre::getEnfants() {
 int Arbre::getProfondeur(Arbre* noeud) {
     int resultat = 0;
 
-    if (noeud == nullptr) {
+    if (noeud == 0) {
         erreur = true;
         messageErreur = "getProfondeur: noeud nul recu.";
     }
@@ -100,15 +100,15 @@ int Arbre::getProfondeur(Arbre* noeud) {
         bool trouve = false;
 
         for (int i = 0; i < enfants.size() and !trouve; i++) {
-            int profondeurEnfant = enfants[i]->getProfondeur(noeud);
+            int profondeurEnfant = (*enfants[i]).getProfondeur(noeud);
 
-            if (!enfants[i]->a_erreur()) {
+            if (!(*enfants[i]).a_erreur()) {
                 resultat = profondeurEnfant + 1;
                 trouve = true;
             }
 
             else {
-                enfants[i]->reinitialiserErreur();
+                (*enfants[i]).reinitialiserErreur();
             }
         }
 
@@ -124,7 +124,7 @@ int Arbre::getHauteur() {
     int maxHauteur = 0;
 
     for (int i = 0; i < enfants.size(); i++) {
-        int hauteurEnfant = enfants[i]->getHauteur();
+        int hauteurEnfant = (*enfants[i]).getHauteur();
 
         if (hauteurEnfant > maxHauteur) {
             maxHauteur = hauteurEnfant;
@@ -141,13 +141,13 @@ int Arbre::getHauteur() {
 std::vector<Arbre*>* Arbre::getNoeudsProfondeur() {
     std::vector<Arbre*>* liste = new std::vector<Arbre*>();
 
-    liste->push_back(this);
+    (*liste).push_back(this);
 
     for (int i = 0; i < enfants.size(); i++) {
-        std::vector<Arbre*>* sousListe = enfants[i]->getNoeudsProfondeur();
+        std::vector<Arbre*>* sousListe = (*enfants[i]).getNoeudsProfondeur();
 
-        for (int j = 0; j < sousListe->size(); j++) {
-            liste->push_back((*sousListe)[j]);
+        for (int j = 0; j < (*sousListe).size(); j++) {
+            (*liste).push_back((*sousListe)[j]);
         }
         delete sousListe;
     }
@@ -164,10 +164,10 @@ std::vector<Arbre*>* Arbre::getNoeudsLargeur() {
         Arbre* courant = file.front();
         file.pop();
 
-        liste->push_back(courant);
+        (*liste).push_back(courant);
 
-        for (int i = 0; i < courant->enfants.size(); i++) {
-            file.push(courant->enfants[i]);
+        for (int i = 0; i < (*courant).enfants.size(); i++) {
+            file.push((*courant).enfants[i]);
         }
     }
     return liste;
@@ -181,8 +181,8 @@ bool Arbre::contientLargeur(int valeur) {
     bool trouve = false;
     std::vector<Arbre*>* liste = getNoeudsLargeur();
 
-    for (int i = 0; i < liste->size() and !trouve; i++) {
-        if ((*liste)[i]->getValeur() == valeur) {
+    for (int i = 0; i < (*liste).size() and !trouve; i++) {
+        if ((*(*liste)[i]).getValeur() == valeur) {
             trouve = true;
         }
     }
@@ -194,8 +194,8 @@ int Arbre::compteProfondeur(int valeur) {
     int compte = 0;
     std::vector<Arbre*>* liste = getNoeudsProfondeur();
 
-    for (int i = 0; i < liste->size(); i++) {
-        if ((*liste)[i]->getValeur() == valeur) {
+    for (int i = 0; i < (*liste).size(); i++) {
+        if ((*(*liste)[i]).getValeur() == valeur) {
             compte++;
         }
     }
@@ -207,8 +207,8 @@ int Arbre::compteLargeur(int valeur) {
     int compte = 0;
     std::vector<Arbre*>* liste = getNoeudsLargeur();
 
-    for (int i = 0; i < liste->size(); i++) {
-        if ((*liste)[i]->getValeur() == valeur) {
+    for (int i = 0; i < (*liste).size(); i++) {
+        if ((*(*liste)[i]).getValeur() == valeur) {
             compte++;
         }
     }
